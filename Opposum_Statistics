@@ -1,0 +1,74 @@
+####################### R Packages used ###############################
+library(ggplot2)
+library(car)
+library(ggpubr)
+library(AICcmodavg)
+library(readxl)
+library(emmeans)
+library(sandwich)
+library(dplyr)
+library(FSA)
+library(RRPP)
+library(readxl)
+library(lmtest)
+library(pheatmap)
+library(glmmTMB)
+library(RColorBrewer)
+
+######################## Boxplot code ################################
+
+ggplot(females,aes(y= `skull_width`,x = `POP`)) +
+         geom_boxplot(aes(fill = `POP`), whisker.linewidth = 0.9, box.linewidth = 0.9) + 
+         scale_fill_brewer(palette = "Dark2") +
+         theme_classic() +
+         theme(legend.title = element_text(size=14),
+               legend.text = element_text(size=12),
+               axis.text = element_text(size = 14),
+               axis.title = element_text(size = 14),
+               axis.line = element_line(size = 0.9),
+               axis.ticks = element_line(linewidth = 1))+
+               #plot.title = element_text(hjust = 0.65, size = 25, face = "bold")) +
+         labs(y = "Skull Width (mm)", x = "Population", fill= "Population")#, title = "Males")
+
+################### Correlation matrices ############################
+cor.female.ma <- cor(cor.females, use = "everything", method = c("pearson") )
+cor.male.ma <- cor(cor.males, use = "everything", method = c("pearson") )
+
+cor.male.ma[upper.tri(cor.male.ma, diag = TRUE)] <- NA
+male.label_mat <- ifelse(is.na(cor.male.ma), " ", 
+sprintf("%.2f", cor.male.ma))
+
+################ Heatmap visualization of Correlation matrix ###################
+
+pheatmap(cor.male.ma,
+         color = colorRampPalette(c("pink","tomato","red"))(200),
+         border_color = NA,
+         cluster_rows = FALSE,
+         cluster_cols = FALSE,
+         display_numbers = male.label_mat,
+         number_format = "%.2f",
+         main = "Male correlation",
+         fontsize = 17,
+         number_color = "black",
+         face= "bold",
+         fontsize_row = 17,
+         fontsize_col = 17,
+         na_col = "white")
+
+
+#################### Linear Models ####################################
+
+total.body.length.lm <- lm(`Total body length` ~ POP+WEIGHT, data = males)
+F.total.body.length.lm <- lm(`Total body length` ~ POP+WEIGHT, data = females)
+
+Torso.lm <- lm(`torso_length` ~ POP+WEIGHT, data = males)
+F.Torso.lm <- lm(`torso_length` ~ POP+WEIGHT, data = females)
+
+Tail.lm <- lm(`tail_length` ~ POP+WEIGHT, data = males)
+F.Tail.lm <- lm(log(`tail_length`) ~ POP+WEIGHT, data = females)
+
+skull.width.lm <- lm(`skull_width` ~ POP+WEIGHT, data = males)
+F.skull.width.lm <- lm(`skull_width` ~ POP+WEIGHT, data = females)
+
+Skull.lm <- lm(skull_length ~ POP+WEIGHT, data = males)
+F.Skull.lm <- lm(skull_length ~ POP+WEIGHT, data = females)
